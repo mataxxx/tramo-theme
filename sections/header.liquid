@@ -40,6 +40,7 @@
     {%- assign cart_count = cart_count | plus: item.quantity -%}
   {%- endif -%}
 {%- endfor -%}
+<div class="ship-strip" role="note" aria-label="Envíos a todo Costa Rica. Pagá con SINPE Móvil o transferencia."><div class="ship-strip__track" aria-hidden="true"><span>🇨🇷 Envíos a todo Costa Rica</span><span>📲 Pagá con SINPE Móvil o transferencia</span><span>🇨🇷 Envíos a todo Costa Rica</span></div></div>
 <header class="site-header{% if s.sticky %} site-header--sticky{% endif %}{% if s.scroll_shadow %} site-header--shadow{% endif %}{% if s.scroll_shrink %} site-header--shrink{% endif %}" data-site-header>
   {%- if settings.show_accounts == false -%}
     <button type="button" class="icon-button header__menu header__user header__help" data-open="help" aria-label="Ayuda">{% render 'icon', name: 'help' %}</button>

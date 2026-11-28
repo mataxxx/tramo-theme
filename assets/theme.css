@@ -3509,3 +3509,11 @@ body.is-locked { overscroll-behavior: none; }
   .product-gallery[data-land-m] .product-gallery__slide img { object-fit: cover !important; width: 100% !important; height: 100% !important; }
   .product-gallery[data-land-m][data-rotate-m] .product-gallery__slide img { position: absolute !important; top: 50% !important; left: 50% !important; width: 75% !important; height: 133.34% !important; max-width: none !important; max-height: none !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
 }
+
+/* Franja arriba del logo: envíos a todo Costa Rica / SINPE (mismo verde del header, cambia sola) */
+.ship-strip { background: #1a4f3b; color: #fff8e9; height: 30px; overflow: hidden; text-align: center; font-size: 12.5px; font-weight: 600; letter-spacing: .2px; border-bottom: 1px solid rgba(255,248,233,.12); }
+.ship-strip__track { display: flex; flex-direction: column; animation: ship-strip 9s infinite; }
+.ship-strip__track span { height: 30px; line-height: 30px; white-space: nowrap; }
+@keyframes ship-strip { 0%, 40% { transform: translateY(0); } 50%, 90% { transform: translateY(-30px); } 100% { transform: translateY(-60px); } }
+@media (min-width: 750px) { .ship-strip { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .ship-strip__track { animation: none; } }
