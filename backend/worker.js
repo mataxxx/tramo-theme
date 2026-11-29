@@ -565,7 +565,7 @@ async function handlePanel(request, url, env) {
     }));
     return json({ ver: (await env.ORDERS.get('ver')) || '0', orders: full.filter(Boolean), summaries: summaries.filter(Boolean),
       cfg: { sinpe: env.SINPE_NUMBER || '7095-5061', sinpeName: env.SINPE_NAME || 'Carlos Garita Rojas', lat: +(env.STORE_LAT || 9.9349), lng: +(env.STORE_LNG || -84.0789),
-        pickup: env.PICKUP_TEXT || 'Tramo San Rafael #1, Mercado Central de San José', hours: env.STORE_HOURS || '7:30 a. m. a 5:30 p. m.' } });
+        pickup: env.PICKUP_TEXT || 'Tramo San Rafael #1, Mercado Central de San José', hours: env.STORE_HOURS || 'lunes a sábado 7:30 a. m. a 5:30 p. m., domingos 8:30 a. m. a 2:30 p. m.' } });
   }
   if (p === '/panel/api/catalog' && request.method === 'GET') {
     // Catálogo para agregar productos a un pedido: primero desde el admin de Shopify; si falla, el catálogo público
