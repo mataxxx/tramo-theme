@@ -45,7 +45,7 @@
       },
       "geo": { "@type": "GeoCoordinates", "latitude": {{ settings.seo_lat | default: '9.9349' }}, "longitude": {{ settings.seo_lng | default: '-84.0789' }} },
       "areaServed": "CR",
-      "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": [{{ days_json }}], "opens": "{{ opens }}", "closes": "{{ closes }}" }]
+      "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": [{{ days_json }}], "opens": "{{ opens }}", "closes": "{{ closes }}" }, { "@type": "OpeningHoursSpecification", "dayOfWeek": ["https://schema.org/Sunday"], "opens": "08:30", "closes": "14:30" }]
     },
     {
       "@type": "WebSite",

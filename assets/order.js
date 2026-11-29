@@ -155,21 +155,27 @@
     var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[p.weekday];
     return { day: wd, min: (+p.hour) * 60 + (+p.minute) };
   }
-  function eta() {
-    var open = hm(D.open, '07:30'), close = hm(D.close, '17:30'), cut = hm(D.cutoff, '16:30');
+  /* Horario por día y tipo de entrega. Domingo: 8:30 a. m. a 2:30 p. m. (Uber Flash hasta 1:30 p. m.). Encomiendas: solo de lunes a viernes */
+  function sched(day, m) {
+    var open = hm(D.open, '07:30'), cut = hm(D.cutoff, '16:30');
     var days = String(D.days || '1,2,3,4,5,6').split(',').map(function (x) { return +x; });
-    var now = crNow(), isDay = days.indexOf(now.day) > -1;
-    var r = { open: open, close: close, cut: cut, why: isDay ? (now.min >= cut ? 'late' : '') : 'closed' };
-    if (isDay && now.min >= open && now.min < cut) { r.when = 'hoy'; r.today = true; r.label = 'hoy'; return r; }
-    if (isDay && now.min < open) { r.when = 'hoy'; r.today = true; r.fromOpen = true; r.label = 'hoy desde las ' + fmtHM(open); return r; }
+    if (m === 'courier') { if (day === 0 || day === 6) return null; return days.indexOf(day) > -1 ? { open: open, cut: cut } : null; }
+    if (day === 0) return { open: hm('08:30'), cut: m === 'delivery' ? hm('13:30') : hm('14:00') };
+    return days.indexOf(day) > -1 ? { open: open, cut: cut } : null;
+  }
+  function eta(m) {
+    var now = crNow(), t = sched(now.day, m);
+    var r = { cut: t ? t.cut : 0, why: t ? (now.min >= t.cut ? 'late' : '') : 'closed' };
+    if (t && now.min >= t.open && now.min < t.cut) { r.when = 'hoy'; r.today = true; r.label = 'hoy'; return r; }
+    if (t && now.min < t.open) { r.when = 'hoy'; r.today = true; r.fromOpen = true; r.label = 'hoy desde las ' + fmtHM(t.open); return r; }
     for (var i = 1; i <= 7; i++) {
-      var d = (now.day + i) % 7;
-      if (days.indexOf(d) > -1) { r.when = i === 1 ? 'mañana' : 'el ' + DAYS[d]; r.today = false; r.label = r.when + ' desde las ' + fmtHM(open); return r; }
+      var d = (now.day + i) % 7, n = sched(d, m);
+      if (n) { r.when = i === 1 ? 'mañana' : 'el ' + DAYS[d]; r.today = false; r.label = r.when + ' desde las ' + fmtHM(n.open); return r; }
     }
     r.when = 'pronto'; r.label = 'pronto'; return r;
   }
   function etaText(m) {
-    var e = eta(), late = e.today ? '' : e.why === 'late' ? ' <small>(los pedidos después de las ' + fmtHM(e.cut) + ' salen el siguiente día)</small>' : e.why === 'closed' ? ' <small>(hoy no abrimos)</small>' : '';
+    var e = eta(m), late = e.today ? '' : e.why === 'late' ? ' <small>(los pedidos después de las ' + fmtHM(e.cut) + ' salen el siguiente día)</small>' : e.why === 'closed' ? (m === 'courier' ? ' <small>(las encomiendas salen de lunes a viernes)</small>' : ' <small>(hoy no abrimos)</small>') : '';
     if (m === 'pickup') return '🕒 Lo preparamos <b>' + e.label + '</b> · te escribimos por WhatsApp cuando esté listo para recoger' + late;
     if (m === 'delivery') return '🛵 Sale <b>' + e.label + '</b> por Uber Flash · te avisamos cuando vaya en camino' + late;
     if (m === 'courier') return '📦 Se despacha <b>' + e.label + '</b> · llega en hasta ' + (D.courierHours || 48) + ' h' + late;
