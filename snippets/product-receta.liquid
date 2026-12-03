@@ -1,0 +1,8 @@
+{%- comment -%} Botón "Ver receta": muestra custom.receta (HTML) en un desplegable {%- endcomment -%}
+{%- assign receta = product.metafields.custom.receta.value -%}
+{%- if receta != blank -%}
+  <details class="receta">
+    <summary class="receta__btn"><span aria-hidden="true">📖</span> Ver receta {% render 'icon', name: 'chevron-down' %}</summary>
+    <div class="receta__body rte">{{ receta }}</div>
+  </details>
+{%- endif -%}

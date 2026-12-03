@@ -48,6 +48,7 @@
               </button>
             </div>
           {%- endif -%}
+          {% render 'product-receta', product: product %}
         {%- when 'text' -%}
           {%- if block.settings.text != blank -%}
             <div class="rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>

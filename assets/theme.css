@@ -3517,3 +3517,14 @@ body.is-locked { overscroll-behavior: none; }
 @keyframes ship-strip { 0%, 40% { transform: translateY(0); } 50%, 90% { transform: translateY(-30px); } 100% { transform: translateY(-60px); } }
 @media (min-width: 750px) { .ship-strip { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .ship-strip__track { animation: none; } }
+
+/* Botón "Ver receta" (metafield custom.receta) */
+.receta { margin: -6px 0 16px; border: 1.5px solid var(--color-line); border-radius: 14px; background: var(--color-surface, #fff); }
+.receta__btn { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-weight: 700; font-size: 15px; color: var(--color-primary); }
+.receta__btn::-webkit-details-marker { display: none; }
+.receta__btn .icon { width: 16px; height: 16px; margin-left: auto; transition: transform .25s ease; }
+.receta[open] .receta__btn .icon { transform: rotate(180deg); }
+.receta__body { padding: 0 16px 14px; font-size: 15px; line-height: 1.55; }
+.receta__body h4 { margin: 10px 0 4px; font-size: 15px; }
+.receta__body ul, .receta__body ol { margin: 4px 0 8px; padding-left: 20px; }
+.receta__body li { margin: 2px 0; }
