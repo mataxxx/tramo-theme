@@ -410,12 +410,16 @@ async function handleNewOrder(request, env, ctx) {
   let prev = null, prevKey = code ? await env.ORDERS.get('c:' + code) : null;
   if (prevKey) prev = await env.ORDERS.get(prevKey, 'json');
   if (prev && prev.status !== 'incompleto' && status === 'incompleto') return json({ ok: true, kept: true });
+  // Número de pedido consecutivo (#0001, #0002…): se asigna cuando el pedido se completa (los borradores no gastan número)
+  let num = prev && prev.num ? prev.num : null;
+  if (!num && status !== 'incompleto') num = await nextOrderNum(env);
+  const shown = num ? '#' + String(num).padStart(4, '0') : 'Sin terminar';
   const order = {
-    id: code || String(now), code, created: prev ? prev.created : now, status,
+    id: code || String(now), code: shown, num, created: prev ? prev.created : now, status,
     name, phone, mode, eta: clean(b.eta, 120),
     payer: clean(b.payer, 80), location: clean(b.location, 200), address: clean(b.address, 300), area: clean(b.area, 120),
     fe: clean(b.fe, 300), items, total: Math.round(total * 100) / 100, unverified,
-    variable: (Array.isArray(b.variable) ? b.variable : []).slice(0, 20).map((x) => clean(x, 80)).filter(Boolean), message: clean(b.message, 4000), history: [{ s: 'pago-pendiente', t: now }]
+    variable: (Array.isArray(b.variable) ? b.variable : []).slice(0, 20).map((x) => clean(x, 80)).filter(Boolean), message: (code && num ? clean(b.message, 4000).split(code).join(shown) : clean(b.message, 4000)), history: [{ s: 'pago-pendiente', t: now }]
   };
   if (prev) order.history = (prev.history || []).concat(status !== prev.status ? [{ s: status, t: now }] : []);
   else order.history = [{ s: status, t: now }];
@@ -425,10 +429,15 @@ async function handleNewOrder(request, env, ctx) {
   await putOrder(env, key, order);
   if (code) await env.ORDERS.put('c:' + code, key, { expirationTtl: 60 * 60 * 24 * 30 });
   if (status === 'incompleto') return json({ ok: true, draft: true });
-  const head = (prev && prev.notifiedDraft ? '✅ Se completó el pedido ' : '🛒 Pedido nuevo ') + (code || '') + ' · ' + (order.variable.length ? '≈ ' : '') + '₡' + String(Math.round(order.total)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + ' · ' + MODE_LABEL[mode] + (order.eta ? ' · ' + order.eta : '') + (order.variable.length ? ' · ⚖️ pesar: ' + order.variable.join(', ') : '');
+  const head = (prev && prev.notifiedDraft ? '✅ Se completó el pedido ' : '🛒 Pedido nuevo ') + shown + ' · ' + (order.variable.length ? '≈ ' : '') + '₡' + String(Math.round(order.total)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + ' · ' + MODE_LABEL[mode] + (order.eta ? ' · ' + order.eta : '') + (order.variable.length ? ' · ⚖️ pesar: ' + order.variable.join(', ') : '');
   const note = notifyOwner(env, head + '\n\n' + order.message);
   if (ctx) ctx.waitUntil(note); else await note;
-  return json({ ok: true });
+  return json({ ok: true, code: shown });
+}
+async function nextOrderNum(env) {
+  const n = (parseInt(await env.ORDERS.get('seq:order'), 10) || 0) + 1;
+  await env.ORDERS.put('seq:order', String(n));
+  return n;
 }
 
 // ---------- Panel ----------
@@ -454,7 +463,7 @@ async function panelAuthed(request, env) {
   return (await sign(env, role === 'prep' ? m[2] + '.prep' : m[2], role)) === m[1] ? role : null;
 }
 // Cambia con cada versión del panel: las pantallas abiertas se recargan solas
-const APP_V = '2026-11-27-2';
+const APP_V = '2026-12-09-1';
 const SOLD_ST = ['pagado', 'preparando', 'listo', 'entregado'];
 function setStatusOn(o, st, now) {
   if (STATUSES.includes(st) && st !== o.status) { o.status = st; o.history = (o.history || []).concat({ s: st, t: now }); if (SOLD_ST.includes(st) && !o.paidAt) o.paidAt = now; }
@@ -683,7 +692,7 @@ async function checkDrafts(env) {
     const o = await env.ORDERS.get(k.name, 'json');
     if (!o || o.status !== 'incompleto' || o.notifiedDraft) continue;
     if (Date.now() - o.created < 10 * 60 * 1000) continue;
-    const ok = await notifyOwner(env, '⚠️ Pedido SIN TERMINAR ' + (o.code || '') + ' · ' + o.name + ' · ' + o.phone + '\nLlegó hasta el pago pero no lo confirmó. Escríbele para ayudarle.\n\n' + (o.message || ''));
+    const ok = await notifyOwner(env, '⚠️ Pedido SIN TERMINAR · ' + o.name + ' · ' + o.phone + '\nLlegó hasta el pago pero no lo confirmó. Escríbele para ayudarle.\n\n' + (o.message || ''));
     o.notifiedDraft = true; if (!ok) o.notifyFailed = true;
     await putOrder(env, k.name, o);
   }

@@ -610,7 +610,7 @@
       var base = (D.backend || '').replace(/\/$/, '');
       var url = base ? base + '/order' : ((window.TRAMO && TRAMO.routes && TRAMO.routes.root) || '/').replace(/\/$/, '') + '/apps/tramo/order';
       return fetch(url, { method: 'POST', keepalive: true, mode: base ? 'cors' : 'same-origin', credentials: base ? 'omit' : 'same-origin', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(buildPayload(c, status)) })
-        .then(function (r) { return r.ok ? r.json().then(function (j) { return !!(j && j.ok); }, function () { return false; }) : false; })
+        .then(function (r) { return r.ok ? r.json().then(function (j) { return j && j.ok ? (j.code || true) : false; }, function () { return false; }) : false; })
         .catch(function () { return false; });
     } catch (e) { return Promise.resolve(false); }
   }
@@ -647,7 +647,7 @@
       clearCart().then(next, next);
       setTimeout(next, 1500);
     }
-    postOrder(c, 'pago-pendiente').then(go);
+    postOrder(c, 'pago-pendiente').then(function (r) { if (typeof r === 'string' && r.charAt(0) === '#') c = r; go(!!r); });
     setTimeout(function () { go(false); }, 4000);
   }
   var sending = false;
