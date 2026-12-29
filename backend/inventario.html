@@ -1,0 +1,244 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inventario · Tramo</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inventario"><meta name="theme-color" content="#263d25">
+<style>
+:root{--g:#263d25;--g2:#6e9e58;--bg:#f6f1e6;--card:#fff;--line:#e4dccb;--mut:#6b7468;--txt:#1d2a1c;--red:#b3261e;--sel:#eef5e9}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:10;background:var(--g);color:#fff;padding:12px 14px 10px;padding-top:max(12px,env(safe-area-inset-top))}
+.hrow{display:flex;align-items:center;gap:10px}.hrow h1{margin:0;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow a,.hb{color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px;opacity:.95}.who input{flex:1;border:0;border-radius:8px;padding:6px 9px;font-size:14px;color:var(--txt);max-width:200px}
+.search{margin-top:8px;width:100%;border:0;border-radius:10px;padding:9px 12px;font-size:15px;color:var(--txt)}
+main{padding:12px;max-width:1100px;margin:0 auto}
+.lists{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.lc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:grid;gap:6px}
+.lc:active{transform:scale(.99)}.lc h3{margin:0;font-size:17px}.lc .m{color:var(--mut);font-size:13.5px}
+.bar{height:7px;background:#eee7d8;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g2)}
+.lc .tot{font-weight:800;font-size:15px}.lc .pp{display:inline-block;background:#eef3fb;color:#1f3b63;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700}
+.newl{border:2px dashed var(--line);background:transparent;border-radius:16px;padding:18px;font-weight:700;color:var(--g);font-size:15px}
+.lh{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;margin-bottom:10px}
+.lh .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lh label{font-size:12.5px;color:var(--mut);font-weight:600}
+.lh input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;min-width:0}
+.lh .nm{font-size:18px;font-weight:800;flex:1 1 200px}.lh .ps{flex:1 1 160px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.btn.pr{background:var(--g);border-color:var(--g);color:#fff}.btn.dg{color:var(--red)}
+.head,.it{display:grid;grid-template-columns:28px minmax(170px,2.4fr) 1.5fr 1fr 1fr .8fr 1.1fr;gap:8px;align-items:center}
+.head{position:sticky;top:var(--hh,110px);z-index:5;background:var(--bg);padding:6px 10px;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.head span:last-child,.it .tt{text-align:right}
+.it{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.it.sel{background:var(--sel);border-color:var(--g2)}.it.done{border-left:5px solid var(--g2)}
+.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--g)}
+.nmc{min-width:0}.nmc .n{font-weight:700;font-size:14.5px;line-height:1.25;cursor:pointer}.nmc .p{color:var(--mut);font-size:12.5px}.nmc .by{color:var(--mut);font-size:11px}
+.f{display:grid;gap:2px}.f small{display:none;font-size:11px;color:var(--mut);font-weight:600}
+.it input.v,.it select{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px 8px;font-size:15px;background:#fff;min-width:0}
+.it input.v:focus,.it select:focus{outline:2px solid var(--g2);border-color:var(--g2)}
+.qu{display:flex;gap:4px}.qu input{flex:1 1 60%}.qu select{flex:1 1 40%;padding:8px 4px}
+.tt{font-weight:800;font-size:15px;white-space:nowrap}
+.sum{position:sticky;bottom:0;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;font-size:14px}
+.sum b{font-size:16px}body.selon .sum{bottom:64px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--g);color:#fff;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.15)}
+.selbar b{white-space:nowrap;margin-right:4px}.selbar button{flex:0 0 auto;border:0;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.16);color:#fff}
+.selbar button.w{background:#fff;color:var(--g)}
+.fab{position:fixed;right:16px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 66px);z-index:15;border:0;border-radius:999px;background:var(--g);color:#fff;font-weight:800;font-size:15px;padding:14px 18px;box-shadow:0 8px 20px rgba(38,61,37,.3)}
+.ask{position:fixed;inset:0;background:rgba(20,30,20,.45);display:grid;place-items:center;z-index:40;padding:12px}
+.ask__box{background:#fff;border-radius:18px;padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.ask h3{margin:0 0 6px;font-size:19px}.ask p{margin:0 0 6px;color:var(--mut);font-size:14px}
+.ask .fl{display:grid;gap:4px;margin-top:10px}.ask .fl label{font-size:12.5px;font-weight:700;color:var(--mut)}
+.ask .fl input,.ask .fl select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+.ask .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask .opts{display:grid;gap:6px;margin-top:10px}.ask .opts button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px;font-weight:700}
+.ask__btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ask__btns button{border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;background:#eee7d8}.ask__btns .ok{background:var(--g);color:#fff}.ask__btns .ok.dg{background:var(--red)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2a1c;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.saving{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:30;font-size:12px;background:#fff;color:var(--g);border-radius:999px;padding:3px 9px;font-weight:700;opacity:0;transition:.2s}.saving.on{opacity:1}
+@media (max-width:760px){
+  .head{display:none}
+  .it{row-gap:8px}
+  .it .ck{grid-area:ck;align-self:start;margin-top:2px}.it .nmc{grid-area:nm}.it .fq{grid-area:qu}.it .tt{grid-area:tt;align-self:end;padding-bottom:9px}
+  .it .fc{grid-area:c}.it .fv{grid-area:v}.it .fi{grid-area:i}
+  .it{grid-template-columns:26px 1fr 1fr 1fr;grid-template-areas:"ck nm nm nm" ". qu qu tt" ". c v i"}
+  .f small{display:block}
+}
+</style></head><body>
+<header>
+  <div class="hrow"><a href="/panel" id="back">‹ Inicio</a><h1 id="title">Inventario</h1><button class="hb" id="csv">⬇︎ Excel</button></div>
+  <label class="who">Contando: <input id="who" placeholder="Tu nombre" autocomplete="name"></label>
+  <input class="search" id="q" type="search" placeholder="Buscar producto…" hidden>
+</header>
+<main id="main"><div class="empty">Cargando…</div></main>
+<button class="fab" id="fab" hidden>＋ Producto</button>
+<div class="selbar" id="selbar" hidden></div>
+<div class="toast" id="toast"></div><div class="saving" id="saving">Guardando…</div>
+<script>
+const APPV='__APPV__';
+let lists=[],units=['kg','g','unidad'],ivas=[0,1,2,4,13],ver=null,cur=null,sel=new Set(),q='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>'₡'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fnum=n=>n==null?'':String(n).replace('.',',');
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function who(){try{return localStorage.getItem('tramo-who')||''}catch(e){return''}}
+$('#who').value=who();$('#who').addEventListener('input',e=>{try{localStorage.setItem('tramo-who',e.target.value.trim())}catch(x){}});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const line=it=>{if(it.q==null||it.c==null)return null;return it.q*it.c*(1+(it.i||0)/100)};
+function totals(L,items){items=items||L.items;let base=0,iva=0,n=0,cnt=0,miss=0;items.forEach(it=>{if(it.q!=null){cnt++;if(it.c!=null){const b=it.q*it.c;base+=b;iva+=b*(it.i||0)/100}else miss++}n++});return{base,iva,total:base+iva,n,cnt,miss}}
+
+async function api(body){
+  $('#saving').classList.add('on');
+  try{
+    const r=await fetch('/panel/api/inv',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({by:who()},body))});
+    if(r.status===401){location.reload();return null}
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.ok){toast('⚠️ '+(d.error||'No se pudo guardar. Revisá el internet.'));return null}
+    (d.lists||[]).forEach(L=>{const k=lists.findIndex(x=>x.id===L.id);if(k>=0)lists[k]=L;else lists.push(L)});
+    if(d.index){const ids=d.index.map(x=>x.id);lists=lists.filter(x=>ids.includes(x.id)).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))}
+    return d;
+  }catch(e){toast('⚠️ Sin conexión. No se guardó.');return null}
+  finally{$('#saving').classList.remove('on')}
+}
+async function load(force){
+  try{
+    if(!force&&ver){const r=await fetch('/panel/api/inv/ver',{cache:'no-store'});if(r.status===401){location.reload();return}const d=await r.json();if(d.ver===ver)return}
+    const r=await fetch('/panel/api/inv',{cache:'no-store'});if(r.status===401){location.reload();return}
+    const d=await r.json();lists=d.lists||[];units=d.units||units;ivas=d.ivas||ivas;
+    const ae=document.activeElement;if(!force&&ae&&ae.closest&&ae.closest('.it,.lh,.ask'))return; // no interrumpir a quien está escribiendo
+    ver=d.ver;
+    render();
+  }catch(e){}
+}
+function go(id){cur=id;sel.clear();q='';$('#q').value='';history.replaceState(null,'',id?'#'+id:'#');render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id!==(cur||''))go(id||null)});
+
+function render(){
+  const L=cur&&lists.find(x=>x.id===cur);
+  if(cur&&!L){cur=null}
+  $('#back').textContent=L?'‹ Listas':'‹ Inicio';$('#back').href=L?'#':'/panel';
+  $('#title').textContent=L?L.name:'Inventario';
+  $('#q').hidden=!L;$('#fab').hidden=!L;
+  L?renderList(L):renderHome();
+  renderSel();
+  document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+}
+function renderHome(){
+  let all={base:0,iva:0,total:0,n:0,cnt:0};
+  const cards=lists.map(L=>{const t=totals(L);all.base+=t.base;all.iva+=t.iva;all.total+=t.total;all.n+=t.n;all.cnt+=t.cnt;
+    const pct=t.n?Math.round(t.cnt/t.n*100):0;
+    return '<div class="lc" data-open="'+L.id+'"><h3>'+esc(L.name)+'</h3><div class="m">'+(L.person?'<span class="pp">👤 '+esc(L.person)+'</span> ':'<span class="m">Sin persona asignada</span> ')+'</div>'+
+      '<div class="m">'+t.cnt+' de '+t.n+' contados</div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="tot">'+(t.total?fmt(t.total)+' <span class="m">con IVA</span>':'<span class="m">Sin costos todavía</span>')+'</div></div>'}).join('');
+  $('#main').innerHTML='<div class="lists">'+cards+'<button class="newl" data-act="newList">＋ Lista nueva</button></div>'+
+    '<div class="sum"><span>'+all.cnt+' de '+all.n+' productos contados</span><span>Sin IVA: <b>'+fmt(all.base)+'</b></span><span>IVA: <b>'+fmt(all.iva)+'</b></span><span>Total: <b>'+fmt(all.total)+'</b></span></div>';
+}
+function unitOpts(u){return units.map(x=>'<option'+(x===u?' selected':'')+'>'+x+'</option>').join('')}
+function ivaOpts(i){return '<option value=""'+(i==null?' selected':'')+'>—</option>'+ivas.map(x=>'<option value="'+x+'"'+(x===i?' selected':'')+'>'+(x?x+'%':'Sin IVA')+'</option>').join('')}
+function itemRow(it){
+  const tl=line(it);const per=it.u==='unidad'?'unidad':it.u;
+  return '<div class="it'+(sel.has(it.id)?' sel':'')+(it.q!=null?' done':'')+'" data-id="'+it.id+'">'+
+    '<input type="checkbox" class="ck" data-ck'+(sel.has(it.id)?' checked':'')+' aria-label="Seleccionar">'+
+    '<div class="nmc"><div class="n" data-act="editName" title="Tocar para cambiar nombre">'+esc(it.n)+'</div>'+(it.p?'<div class="p">'+esc(it.p)+'</div>':'')+(it.by&&it.q!=null?'<div class="by">'+esc(it.by)+'</div>':'')+'</div>'+
+    '<div class="f fq"><small>Cantidad</small><div class="qu"><input class="v" data-f="q" inputmode="decimal" value="'+fnum(it.q)+'" placeholder="0"><select data-f="u">'+unitOpts(it.u)+'</select></div></div>'+
+    '<div class="f fc"><small>Costo / '+esc(per)+'</small><input class="v" data-f="c" inputmode="decimal" value="'+fnum(it.c)+'" placeholder="₡"></div>'+
+    '<div class="f fv"><small>Venta / '+esc(per)+'</small><input class="v" data-f="v" inputmode="decimal" value="'+fnum(it.v)+'" placeholder="₡"></div>'+
+    '<div class="f fi"><small>IVA</small><select data-f="i">'+ivaOpts(it.i)+'</select></div>'+
+    '<div class="tt">'+(tl==null?'<span style="color:var(--mut);font-weight:400">—</span>':fmt(tl))+'</div></div>';
+}
+function renderList(L){
+  const items=q?L.items.filter(it=>norm(it.n+' '+it.p).includes(norm(q))):L.items;
+  const t=totals(L);
+  $('#main').innerHTML='<div class="lh"><div class="r"><input class="nm" data-lf="name" value="'+esc(L.name)+'" aria-label="Nombre de la lista">'+
+    '<label>👤</label><input class="ps" data-lf="person" value="'+esc(L.person)+'" placeholder="Persona asignada"></div>'+
+    '<div class="r"><button class="btn" data-act="selAll">'+(sel.size&&sel.size===L.items.length?'Quitar selección':'Seleccionar todo')+'</button>'+
+    '<button class="btn" data-act="moveUp">↑ Subir lista</button><button class="btn" data-act="moveDown">↓ Bajar lista</button>'+
+    '<button class="btn dg" data-act="delList">Borrar lista</button></div></div>'+
+    '<div class="head"><span></span><span>Producto</span><span>Cantidad</span><span>Costo</span><span>Venta</span><span>IVA</span><span>Total</span></div>'+
+    (items.length?items.map(itemRow).join(''):'<div class="empty">'+(q?'No hay productos con “'+esc(q)+'”.':'Esta lista está vacía. Tocá “＋ Producto” para agregar.')+'</div>')+
+    '<div class="sum"><span>'+t.cnt+' de '+t.n+' contados'+(t.miss?' · '+t.miss+' sin costo':'')+'</span><span>Sin IVA: <b>'+fmt(t.base)+'</b></span><span>IVA: <b>'+fmt(t.iva)+'</b></span><span>Total: <b>'+fmt(t.total)+'</b></span></div>';
+}
+function renderSel(){
+  const b=$('#selbar');const L=cur&&lists.find(x=>x.id===cur);
+  document.body.classList.toggle('selon',!!(L&&sel.size));
+  if(!L||!sel.size){b.hidden=true;$('#fab').hidden=!L;return}
+  $('#fab').hidden=true;b.hidden=false;
+  b.innerHTML='<b>'+sel.size+' seleccionado'+(sel.size>1?'s':'')+'</b><button class="w" data-act="split">＋ Lista nueva con estos</button><button data-act="move">Mover a…</button><button data-act="unit">Unidad</button><button data-act="iva">IVA</button><button data-act="del">🗑 Borrar</button><button data-act="clear">✕</button>';
+}
+
+/* ---------- Diálogos ---------- */
+function dialog(html,{ok='Listo',danger=false,cancel='Cancelar'}={}){return new Promise(res=>{const d=document.createElement('div');d.className='ask';
+  d.innerHTML='<div class="ask__box">'+html+'<div class="ask__btns"><button data-x="0">'+cancel+'</button><button class="ok'+(danger?' dg':'')+'" data-x="1">'+ok+'</button></div></div>';
+  document.body.appendChild(d);const f=d.querySelector('input,select');if(f)setTimeout(()=>f.focus(),50);
+  const done=v=>{const vals={};d.querySelectorAll('[name]').forEach(e=>vals[e.name]=e.value);d.remove();res(v?vals:null)};
+  d.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)done(x.dataset.x==='1');else if(e.target===d)done(false);
+    const o=e.target.closest('[data-pick]');if(o){d.querySelector('[name=pick]').value=o.dataset.pick;done(true)}});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();done(true)}});
+})}
+async function addProduct(L){
+  const v=await dialog('<h3>Agregar producto</h3><p>a '+esc(L.name)+'</p>'+
+    '<div class="fl"><label>Producto</label><input name="n" placeholder="Ej. Bicarbonato" autocomplete="off"></div>'+
+    '<div class="fl"><label>Presentación (opcional)</label><input name="p" placeholder="Ej. bolsa 1 kg, frasco 60 ml" autocomplete="off"></div>'+
+    '<div class="row2"><div class="fl"><label>Cantidad</label><input name="q" inputmode="decimal" placeholder="0"></div><div class="fl"><label>Unidad</label><select name="u">'+unitOpts('kg')+'</select></div></div>'+
+    '<div class="row2"><div class="fl"><label>Costo</label><input name="c" inputmode="decimal" placeholder="₡"></div><div class="fl"><label>Precio de venta</label><input name="v" inputmode="decimal" placeholder="₡"></div></div>'+
+    '<div class="fl"><label>IVA</label><select name="i">'+ivaOpts(null)+'</select></div>',{ok:'Agregar'});
+  if(!v)return;if(!v.n.trim()){toast('Falta el nombre del producto');return}
+  if(await api({op:'addItem',list:L.id,item:v})){render();toast('✅ Agregado');setTimeout(()=>{const all=document.querySelectorAll('.it'),e=all[all.length-1];if(e)e.scrollIntoView({block:'center'})},50)}
+}
+function listPicker(title,exclude){return '<h3>'+title+'</h3><input type="hidden" name="pick"><div class="opts">'+lists.filter(x=>x.id!==exclude).map(x=>'<button data-pick="'+x.id+'">'+esc(x.name)+(x.person?' · 👤 '+esc(x.person):'')+'</button>').join('')+'</div>'}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]');if(o){go(o.dataset.open);return}
+  if(e.target.closest('#fab')){const L=lists.find(x=>x.id===cur);if(L)addProduct(L);return}
+  if(e.target.closest('#csv')){csv();return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act,L=cur&&lists.find(x=>x.id===cur),ids=[...sel];
+  if(act==='newList'){const v=await dialog('<h3>Lista nueva</h3><div class="fl"><label>Nombre</label><input name="name" placeholder="Ej. Bodega"></div><div class="fl"><label>Persona asignada</label><input name="person" placeholder="Opcional"></div>',{ok:'Crear'});
+    if(v&&await api({op:'addList',name:v.name,person:v.person})){render();toast('✅ Lista creada')}return}
+  if(!L)return;
+  if(act==='selAll'){if(sel.size===L.items.length)sel.clear();else L.items.forEach(x=>sel.add(x.id));render();return}
+  if(act==='clear'){sel.clear();render();return}
+  if(act==='moveUp'||act==='moveDown'){if(await api({op:'moveList',list:L.id,dir:act==='moveUp'?-1:1}))toast('Orden guardado');return}
+  if(act==='delList'){const v=await dialog('<h3>¿Borrar “'+esc(L.name)+'”?</h3><p>'+(L.items.length?'Se borran también sus '+L.items.length+' productos. Si querés guardarlos, primero seleccionalos y movelos a otra lista.':'La lista está vacía.')+'</p>',{ok:'Sí, borrar',danger:true});
+    if(v&&await api({op:'delList',list:L.id,force:true})){go(null);toast('Lista borrada')}return}
+  if(act==='editName'){const it=L.items.find(x=>x.id===a.closest('.it').dataset.id);if(!it)return;
+    const v=await dialog('<h3>Cambiar producto</h3><div class="fl"><label>Producto</label><input name="n" value="'+esc(it.n)+'"></div><div class="fl"><label>Presentación</label><input name="p" value="'+esc(it.p)+'" placeholder="Opcional"></div>',{ok:'Guardar'});
+    if(v&&await api({op:'editItem',list:L.id,id:it.id,f:{n:v.n,p:v.p}}))render();return}
+  if(act==='split'){const v=await dialog('<h3>Lista nueva con '+ids.length+' producto'+(ids.length>1?'s':'')+'</h3><p>Se sacan de “'+esc(L.name)+'” y pasan a la lista nueva.</p><div class="fl"><label>Nombre de la lista</label><input name="name" placeholder="Ej. Polvos blancos"></div><div class="fl"><label>Persona asignada</label><input name="person" placeholder="¿Quién la cuenta?"></div>',{ok:'Crear lista'});
+    if(!v)return;const d=await api({op:'split',list:L.id,ids,name:v.name,person:v.person});if(d){sel.clear();render();toast('✅ Lista “'+(v.name||'Lista nueva')+'” creada')}return}
+  if(act==='move'){const v=await dialog(listPicker('Mover '+ids.length+' a…',L.id),{ok:'Mover'});if(!v||!v.pick)return;
+    if(await api({op:'moveItems',list:L.id,to:v.pick,ids})){sel.clear();render();toast('✅ Movidos')}return}
+  if(act==='unit'){const v=await dialog('<h3>Cambiar unidad</h3><p>A los '+ids.length+' seleccionados</p><div class="fl"><select name="u">'+unitOpts('kg')+'</select></div>',{ok:'Cambiar'});
+    if(v&&await api({op:'setMany',list:L.id,ids,f:{u:v.u}})){render();toast('✅ Unidad cambiada')}return}
+  if(act==='iva'){const v=await dialog('<h3>IVA</h3><p>A los '+ids.length+' seleccionados</p><div class="fl"><select name="i">'+ivaOpts(13)+'</select></div>',{ok:'Aplicar'});
+    if(v&&await api({op:'setMany',list:L.id,ids,f:{i:v.i}})){render();toast('✅ IVA aplicado')}return}
+  if(act==='del'){const v=await dialog('<h3>¿Borrar '+ids.length+' producto'+(ids.length>1?'s':'')+'?</h3><p>Se quitan de “'+esc(L.name)+'”.</p>',{ok:'Sí, borrar',danger:true});
+    if(v&&await api({op:'delItems',list:L.id,ids})){sel.clear();render();toast('Borrados')}return}
+});
+document.addEventListener('change',async e=>{
+  const ck=e.target.closest('[data-ck]');if(ck){const id=ck.closest('.it').dataset.id;ck.checked?sel.add(id):sel.delete(id);ck.closest('.it').classList.toggle('sel',ck.checked);renderSel();return}
+  const L=cur&&lists.find(x=>x.id===cur);if(!L)return;
+  const lf=e.target.closest('[data-lf]');if(lf){if(await api({op:'editList',list:L.id,[lf.dataset.lf]:lf.value}))$('#title').textContent=lists.find(x=>x.id===L.id).name;return}
+  const f=e.target.closest('[data-f]');if(f){const row=f.closest('.it'),id=row.dataset.id;
+    const d=await api({op:'editItem',list:L.id,id,f:{[f.dataset.f]:f.value}});
+    if(d){const nl=lists.find(x=>x.id===L.id),it=nl&&nl.items.find(x=>x.id===id);if(it){const tmp=document.createElement('div');tmp.innerHTML=itemRow(it);const nr=tmp.firstChild;
+      // Reemplazar solo la fila, sin perder el campo donde está escribiendo
+      const ae=document.activeElement,af=ae&&ae.closest('.it')===row?ae.dataset.f:null;row.replaceWith(nr);if(af){const x=nr.querySelector('[data-f="'+af+'"]');if(x&&x!==f)x.focus()}
+      const t=totals(nl),s=document.querySelector('.sum');if(s)s.innerHTML='<span>'+t.cnt+' de '+t.n+' contados'+(t.miss?' · '+t.miss+' sin costo':'')+'</span><span>Sin IVA: <b>'+fmt(t.base)+'</b></span><span>IVA: <b>'+fmt(t.iva)+'</b></span><span>Total: <b>'+fmt(t.total)+'</b></span>'}}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.it input.v')){e.preventDefault();const all=[...document.querySelectorAll('.it input.v[data-f="q"]')];const k=all.indexOf(e.target);e.target.blur();if(k>=0&&all[k+1])all[k+1].focus()}});
+$('#q').addEventListener('input',e=>{q=e.target.value;const L=lists.find(x=>x.id===cur);if(L){renderList(L)}});
+
+function csv(){
+  const rows=[['Lista','Persona','Producto','Presentación','Cantidad','Unidad','Costo','Precio venta','IVA %','Total sin IVA','Total con IVA','Contó']];
+  (cur?lists.filter(x=>x.id===cur):lists).forEach(L=>L.items.forEach(it=>{const b=it.q!=null&&it.c!=null?it.q*it.c:'';
+    rows.push([L.name,L.person,it.n,it.p,it.q==null?'':it.q,it.u,it.c==null?'':it.c,it.v==null?'':it.v,it.i==null?'':it.i,b===''?'':Math.round(b),b===''?'':Math.round(b*(1+(it.i||0)/100)),it.by||''])}));
+  const txt='\ufeff'+rows.map(r=>r.map(x=>{x=String(x);return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='inventario-tramo'+(cur?'-'+(lists.find(x=>x.id===cur)||{}).name:'')+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+
+cur=location.hash.slice(1)||null;
+load(true);
+setInterval(()=>{if(document.visibilityState==='visible')load(false)},10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(false)});
+</script>
+</body></html>

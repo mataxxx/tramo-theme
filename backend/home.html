@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tramo · Panel</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tramo"><meta name="theme-color" content="#263d25">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f1e6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2a1c;display:flex;flex-direction:column}
+header{background:#263d25;color:#fff;padding:18px 18px 22px;padding-top:max(18px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.8;font-size:14px}
+main{flex:1;display:grid;gap:14px;padding:18px;max-width:520px;width:100%;margin:0 auto;align-content:start}
+a.big{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;background:#fff;border:1.5px solid #e4dccb;border-radius:20px;padding:22px 20px;box-shadow:0 6px 18px rgba(38,61,37,.08)}
+a.big:active{transform:scale(.98)}
+.ic{font-size:40px;line-height:1}.t{font-size:21px;font-weight:800}.s{color:#6b7468;font-size:14px;margin-top:3px}
+.out{display:block;text-align:center;color:#6b7468;font-size:14px;margin-top:8px}
+</style></head><body>
+<header><h1>Tramo San Rafael #1</h1><p>¿Qué vas a hacer?</p></header>
+<main>
+  <a class="big" href="/panel/inventario"><span class="ic">📋</span><span><div class="t">Inventario</div><div class="s">Contar productos por lista</div></span></a>
+  <a class="big" href="/panel/pedidos"><span class="ic">🛒</span><span><div class="t" id="pt">Pedidos</div><div class="s" id="ps">Pedidos de la tienda en línea</div></span></a>
+  <a class="out" href="/panel/salir">Salir</a>
+</main>
+<script>if('__ROLE__'==='prep'){document.getElementById('pt').textContent='Alistar pedidos';document.getElementById('ps').textContent='Pedidos pagados para preparar'}</script>
+</body></html>
