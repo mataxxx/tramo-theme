@@ -5,6 +5,7 @@
 //   inv:ver        -> marca de tiempo del último cambio (para refrescar las pantallas abiertas)
 // Campos de cada línea: n producto, p presentación, q cantidad, u unidad, c costo, v precio de venta, i % IVA
 import SEED from './inv-seed.js';
+import SEED2 from './inv-seed2.js';
 
 const UNITS = ['kg', 'g', 'lb', 'unidad', 'paquete', 'caja', 'saco', 'frasco', 'L', 'ml'];
 const IVAS = [0, 1, 2, 4, 13];
@@ -48,6 +49,28 @@ async function getIndex(env) {
     }
     await put(env, 'inv:index', idx);
   }
+  if (!(await env.ORDERS.get('inv:seed2'))) idx = await addSeed2(env, idx);
+  return idx;
+}
+// Agrega una sola vez los productos de la libreta, en la lista que corresponde (o la crea si la borraron).
+// No repite productos que ya están en alguna lista (mismo nombre y presentación).
+async function addSeed2(env, idx) {
+  await env.ORDERS.put('inv:seed2', String(Date.now()));
+  const key = (n, p) => (String(n) + '|' + String(p || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const lists = (await Promise.all(idx.map((x) => getList(env, x.id)))).filter(Boolean);
+  const have = new Set(); lists.forEach((L) => L.items.forEach((it) => have.add(key(it.n, it.p))));
+  const touched = new Set(); let n = 0;
+  for (const s of SEED2) {
+    if (have.has(key(s.n, s.p))) continue;
+    have.add(key(s.n, s.p));
+    let L = lists.find((x) => x.name === s.l);
+    if (!L) { L = { id: rid('L'), name: s.l, person: '', items: [] }; lists.push(L); idx.push({ id: L.id, name: L.name, person: '' }); }
+    L.items.push({ id: rid('i'), n: s.n, p: s.p || '', q: null, u: s.u || 'kg', c: null, v: null, i: null });
+    touched.add(L.id); n++;
+  }
+  for (const L of lists) if (touched.has(L.id)) await put(env, 'inv:l:' + L.id, L);
+  await put(env, 'inv:index', idx);
+  if (n) await touch(env);
   return idx;
 }
 async function getList(env, id) { return await env.ORDERS.get('inv:l:' + id, 'json'); }
