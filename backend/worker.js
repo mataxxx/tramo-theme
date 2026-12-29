@@ -1,5 +1,8 @@
 import PREP_HTML from './prep.html';
 import PANEL_HTML from './panel.html';
+import HOME_HTML from './home.html';
+import INV_HTML from './inventario.html';
+import { handleInventory } from './inv.js';
 // Servidor de Tramo (Cloudflare Worker).
 // Atiende dos rutas que Shopify reenvía desde la tienda (App Proxy):
 //   GET  /apps/tramo/orders  -> pedidos del cliente que inició sesión (con etiquetas de estado)
@@ -463,7 +466,7 @@ async function panelAuthed(request, env) {
   return (await sign(env, role === 'prep' ? m[2] + '.prep' : m[2], role)) === m[1] ? role : null;
 }
 // Cambia con cada versión del panel: las pantallas abiertas se recargan solas
-const APP_V = '2026-12-09-1';
+const APP_V = '2026-12-29-1';
 const SOLD_ST = ['pagado', 'preparando', 'listo', 'entregado'];
 function setStatusOn(o, st, now) {
   if (STATUSES.includes(st) && st !== o.status) { o.status = st; o.history = (o.history || []).concat({ s: st, t: now }); if (SOLD_ST.includes(st) && !o.paidAt) o.paidAt = now; }
@@ -550,8 +553,12 @@ async function handlePanel(request, url, env) {
   if (p === '/panel/salir') return new Response(null, { status: 303, headers: { location: '/panel', 'set-cookie': 'tp=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' } });
   const role = await panelAuthed(request, env);
   if (!role) return p.startsWith('/panel/api') ? json({ error: 'login' }, 401) : html(loginPage(''));
+  // Inicio con dos botones (Inventario / Pedidos), para administrador y alistador
+  if (p === '/panel') return html(HOME_HTML.replace('__ROLE__', role));
+  if (p === '/panel/inventario') return html(INV_HTML.replace('__APPV__', APP_V));
+  if (p.startsWith('/panel/api/inv')) return await handleInventory(request, url, env, p);
   if (role === 'prep') {
-    if (p === '/panel') return html(PREP_HTML.replace('__APPV__', APP_V));
+    if (p === '/panel/pedidos') return html(PREP_HTML.replace('__APPV__', APP_V));
     if (p === '/panel/api/ver') return json({ ver: (await env.ORDERS.get('ver')) || '0', app: APP_V });
     if (p.startsWith('/panel/api/prep')) return await handlePrep(request, url, env, p);
     return p.startsWith('/panel/api') ? json({ error: 'sin permiso' }, 403) : new Response(null, { status: 303, headers: { location: '/panel' } });
@@ -668,7 +675,7 @@ async function handlePanel(request, url, env) {
     await env.ORDERS.put('ver', String(Date.now()));
     return json({ ok: true, n });
   }
-  if (p === '/panel') return html(PANEL_HTML.replace('__APPV__', APP_V));
+  if (p === '/panel/pedidos') return html(PANEL_HTML.replace('__APPV__', APP_V));
   return json({ error: 'no encontrado' }, 404);
 }
 
@@ -679,7 +686,7 @@ form{background:#fff;padding:28px 24px;border-radius:20px;box-shadow:0 10px 30px
 h1{font-size:20px;margin:0 0 4px}p{margin:0 0 18px;color:#6b7468;font-size:14px}
 input{width:100%;box-sizing:border-box;font-size:22px;letter-spacing:6px;text-align:center;padding:12px;border:1.5px solid #263d25;border-radius:12px;margin-bottom:12px}
 button{width:100%;padding:13px;border:0;border-radius:12px;background:#263d25;color:#fff;font-size:16px;font-weight:600}.e{color:#b3261e;margin-top:10px;font-size:14px}</style></head>
-<body><form method="post" action="/panel/login"><h1>Pedidos · Tramo San Rafael</h1><p>Escribe tu PIN</p><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus><button>Entrar</button>${err ? `<div class="e">${err}</div>` : ''}</form></body></html>`;
+<body><form method="post" action="/panel/login"><h1>Tramo San Rafael</h1><p>Escribe tu PIN</p><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus><button>Entrar</button>${err ? `<div class="e">${err}</div>` : ''}</form></body></html>`;
 }
 
 
